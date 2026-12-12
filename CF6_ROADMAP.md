@@ -12,9 +12,9 @@ Rules: one feature per commit, each with tests; `pio run -e teensy41` builds and
 - DropBear V2 knock input: 34/35/A16 selectable, checked analog translation (+5 tests)
 - Flat shift status bit reported (+6 launch/flat shift tests)
 - Oil pressure protection timer roll-over fix (+6 tests)
+- Boost cut indicator bits restored; engine protection (+15) and idle open-loop (+10) tests. Sim suite: 480
 
 ## Next (in order)
-1. Remaining AIEdition test suites: idle open-loop, rest of engine protection (rev/boost/coolant limits)
 2. AirBear Serial2 transport (Teensy 4.1)
 3. Capability query ('K') + live-data contract the tuner app needs, aligned with upstream LOG_ENTRY_SIZE changes
 4. Ford 300 base tune for the HX40G single turbo (old TwinGT28 tune is obsolete)

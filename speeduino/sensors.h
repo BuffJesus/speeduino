@@ -19,6 +19,7 @@
 
 #define VSS_GEAR_HYSTERESIS 10U
 #define VSS_SAMPLES         4U //Must be a power of 2 and smaller than 255
+#define VSS_FILTER_MIN_GAP_US  500UL //Reject VSS pulses closer than this (2 kHz max, ~400 km/h at 4000 pulses/km)
 
 #define TPS_READ_FREQUENCY  30 //ONLY VALID VALUES ARE 15 or 30!!!
 

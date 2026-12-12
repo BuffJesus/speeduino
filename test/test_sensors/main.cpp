@@ -6,6 +6,7 @@
 
 extern void test_fastMap10Bit(void);
 extern void test_map_sampling(void);
+extern void test_vss_filter(void);
 
 void setup()
 {
@@ -21,6 +22,7 @@ void setup()
 
     test_fastMap10Bit();
     test_map_sampling();
+    test_vss_filter();
     
     UNITY_END(); // stop unit testing
 

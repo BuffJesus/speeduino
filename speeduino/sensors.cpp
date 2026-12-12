@@ -772,25 +772,33 @@ uint16_t getSpeed(void)
   // Interrupt driven mode
   else if(configPage2.vssMode > 1U)
   {
-    uint32_t pulseTime = 0U;
-    uint32_t vssTotalTime = 0U;
+    // Take one atomic snapshot of the pulse history so every gap uses a consistent view
+    // (vssPulse() can advance vssIndex mid-loop otherwise, mixing old and new timestamps).
+    uint32_t vssSnapshot[VSS_SAMPLES];
+    uint8_t snapIndex;
+    noInterrupts();
+    snapIndex = vssIndex;
+    for(uint8_t i = 0U; i < VSS_SAMPLES; i++) { vssSnapshot[i] = vssTimes[i]; }
+    interrupts();
 
     //Add up the time between the teeth. Note that the total number of gaps is equal to the number of samples minus 1
+    uint32_t vssTotalTime = 0U;
     for(uint8_t x = 0U; x<(VSS_SAMPLES-1U); x++)
     {
-      vssTotalTime += vssGetPulseGap(x);
+      int8_t tempIndex = (int8_t)snapIndex - (int8_t)x;
+      if(tempIndex < 0) { tempIndex += (int8_t)VSS_SAMPLES; }
+      if(tempIndex > 0) { vssTotalTime += vssSnapshot[tempIndex] - vssSnapshot[tempIndex - 1]; }
+      else              { vssTotalTime += vssSnapshot[0] - vssSnapshot[VSS_SAMPLES - 1U]; }
     }
+    uint32_t pulseTime = vssTotalTime / ((uint32_t)VSS_SAMPLES - 1UL);
 
-    pulseTime = vssTotalTime / ((uint32_t)VSS_SAMPLES - 1UL);
-    noInterrupts();
-    uint32_t timeSinceLastPulse = (micros() - vssTimes[vssIndex]);
-    interrupts();
-    if ( timeSinceLastPulse > MICROS_PER_SEC ) { tempSpeed = 0; } // Check that the car hasn't come to a stop. Is true if last pulse was more than 1 second ago
-    else 
+    if ( (micros() - vssSnapshot[snapIndex]) > MICROS_PER_SEC ) { tempSpeed = 0; } // Check that the car hasn't come to a stop. Is true if last pulse was more than 1 second ago
+    else if ( (pulseTime > 0U) && (configPage2.vssPulsesPerKm > 0U) ) // Guard against divide-by-zero (misconfiguration / startup)
     {
       tempSpeed = MICROS_PER_HOUR / (pulseTime * configPage2.vssPulsesPerKm); //Convert the pulse gap into km/h
       tempSpeed = LOW_PASS_FILTER(tempSpeed, configPage2.vssSmoothing, currentStatus.vss); //Apply speed smoothing factor
     }
+    else { tempSpeed = currentStatus.vss; }
     if(tempSpeed > 1000U) { tempSpeed = currentStatus.vss; } //Safety check. This usually occurs when there is a hardware issue
   } else {
     // Do nothing
@@ -901,13 +909,23 @@ void knockPulse(void)
  * @brief The ISR function for VSS pulses
  * 
  */
+/**
+ * @brief Noise / contact-bounce filter for VSS pulses.
+ * @return true = reject (gap shorter than VSS_FILTER_MIN_GAP_US), false = accept
+ */
+TESTABLE_INLINE_STATIC bool vssPulseIsFiltered(uint32_t now, uint32_t lastPulse)
+{
+  return (now - lastPulse) < VSS_FILTER_MIN_GAP_US;
+}
+
 void vssPulse(void)
 {
-  //TODO: Add basic filtering here
+  uint32_t now = micros();
+  // vssTimes[vssIndex] always holds the timestamp of the last accepted pulse at ISR entry.
+  if (vssPulseIsFiltered(now, vssTimes[vssIndex])) { return; }
   vssIndex++;
   if(vssIndex == VSS_SAMPLES) { vssIndex = 0U; }
-
-  vssTimes[vssIndex] = micros();
+  vssTimes[vssIndex] = now;
 }
 
 // Read the Aux analog value for pin set by analogPin 

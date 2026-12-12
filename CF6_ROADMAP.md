@@ -11,7 +11,7 @@ Rules: one feature per commit, each with tests; `pio run -e teensy41` builds and
 - CAN broadcast skipped when internal CAN is disabled
 
 ## Next (in order)
-1. DropBear knock input pin mapping (AIEdition knock_digital_pin / knock_analog_pin split)
+(done) DropBear knock input: 34/35/A16 selectable, checked analog translation
 2. Test-only suites from AIEdition: engine protection, launch/flat shift, idle open-loop
 3. AirBear Serial2 transport (Teensy 4.1)
 4. Capability query ('K') + live-data contract the tuner app needs, aligned with upstream LOG_ENTRY_SIZE changes

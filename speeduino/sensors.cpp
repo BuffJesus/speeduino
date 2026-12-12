@@ -862,13 +862,23 @@ byte getOilPressure(void)
   return (byte)tempOilPressure;
 }
 
+/**
+ * @brief Translate the knock_pin INI index into an analog pin for analog knock mode.
+ * The knock_pin list holds digital pins at their own index and A0.. from index 47 (A16 = 63, Teensy only).
+ * Anything that is not an analog entry supported by this board falls back to A15.
+ */
+TESTABLE_INLINE_STATIC uint8_t knockAnalogPinFromIndex(uint8_t knockPinIndex)
+{
+  if( (knockPinIndex >= 47U) && ((uint8_t)(knockPinIndex - 47U) <= (uint8_t)BOARD_MAX_ADC_PINS) )
+  {
+    return pinTranslateAnalog(knockPinIndex - 47U);
+  }
+  return A15; //Default value in case the user has not selected a valid analog pin in TunerStudio
+}
+
 uint8_t getAnalogKnock(void)
 {
-  uint8_t pinKnock = A15; //Default value in case the user has not selected an analog pin in TunerStudio
-  if(configPage10.knock_pin >=47U)
-  {
-    pinKnock = pinTranslateAnalog(configPage10.knock_pin - 47U); //The knock_pin variable has both digital and analog pins listed. A0 is at position 47
-  }
+  uint8_t pinKnock = knockAnalogPinFromIndex(configPage10.knock_pin);
 
   //Perform ADC read
   return (uint8_t)fastMap10Bit(readAnalogSensor(pinKnock), 0U, 255U);

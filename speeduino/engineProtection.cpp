@@ -74,28 +74,22 @@ byte checkBoostLimit(void)
     {
       boostLimitActive = 1;
       BIT_SET(currentStatus.engineProtectStatus, ENGINE_PROTECT_BIT_MAP);
-      /*
-      switch(configPage6.boostCutType)
+      //Indicator bits only (the cut itself is driven by ENGINE_PROTECT_BIT_MAP)
+      switch(configPage6.engineProtectType)
       {
-        case 1:
+        case PROTECT_CUT_IGN:
           BIT_SET(currentStatus.status2, BIT_STATUS2_BOOSTCUT);
-          BIT_CLEAR(currentStatus.status1, BIT_STATUS1_BOOSTCUT);
-          BIT_SET(currentStatus.engineProtectStatus, ENGINE_PROTECT_BIT_MAP);
           break;
-        case 2:
+        case PROTECT_CUT_FUEL:
           BIT_SET(currentStatus.status1, BIT_STATUS1_BOOSTCUT);
-          BIT_CLEAR(currentStatus.status2, BIT_STATUS2_BOOSTCUT);
           break;
-        case 3:
+        case PROTECT_CUT_BOTH:
           BIT_SET(currentStatus.status2, BIT_STATUS2_BOOSTCUT);
           BIT_SET(currentStatus.status1, BIT_STATUS1_BOOSTCUT);
           break;
         default:
-          //Shouldn't ever happen, but just in case, disable all cuts
-          BIT_CLEAR(currentStatus.status1, BIT_STATUS1_BOOSTCUT);
-          BIT_CLEAR(currentStatus.status2, BIT_STATUS2_BOOSTCUT);
+          break;
       }
-      */
     }
   }
 

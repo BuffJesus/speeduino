@@ -60,6 +60,9 @@ void CAN_write()
 
 void sendCANBroadcast(uint8_t frequency)
 {
+  // Respect "internal CAN disabled": with no bus attached, unacknowledged frames pile up in the
+  // TX mailboxes (AIEdition saw main-loop stalls on Teensy 4.1 / DropBear from this).
+  if (configPage9.enable_intcan != 1) { return; }
   switch(configPage4.CANBroadcastProtocol)
   {
     case CAN_BROADCAST_PROTOCOL_OFF:

@@ -8,6 +8,7 @@ extern void test_fastMap10Bit(void);
 extern void test_map_sampling(void);
 extern void test_vss_filter(void);
 extern void test_knock_pin(void);
+extern void test_knock_dsp(void);
 
 void setup()
 {
@@ -25,6 +26,7 @@ void setup()
     test_map_sampling();
     test_vss_filter();
     test_knock_pin();
+    test_knock_dsp();
     
     UNITY_END(); // stop unit testing
 

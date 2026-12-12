@@ -19,7 +19,8 @@ Rules: one feature per commit, each with tests; `pio run -e teensy41` builds and
 3. Capability query ('K') + live-data contract the tuner app needs, aligned with upstream LOG_ENTRY_SIZE changes
 4. Ford 300 base tune for the HX40G single turbo (old TwinGT28 tune is obsolete)
 5. Software knock detection on the DropBear (windowed ADC + band-pass, rusEFI-style)
-6. Electronic throttle (research 12-11): the PCM<->TAC UART link has NO public decode (baud/framing/messages unknown;
+6. Electronic throttle: PARKED (user 12-11): cable throttle until a donor-truck pedal + TAC are in hand.
+   Research 12-11: the PCM<->TAC UART link has NO public decode (baud/framing/messages unknown;
    truck PCM C1 pins 14/15, circuits 1061/774) -> emulating the PCM needs a logic-analyser capture from a running truck.
    Alternative that needs no decode: drive the 2003-07 8-pin throttle body directly (H-bridge + TP1/TP2, pedal sensors),
    i.e. ETB control inside the firmware. Can be written and simulator-tested now: PID position loop, pedal/TP

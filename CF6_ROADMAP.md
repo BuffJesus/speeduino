@@ -15,8 +15,13 @@ Rules: one feature per commit, each with tests; `pio run -e teensy41` builds and
 - Boost cut indicator bits restored; engine protection (+15) and idle open-loop (+10) tests. Sim suite: 480
 
 ## Next (in order)
-2. AirBear Serial2 transport (Teensy 4.1)
-3. Capability query ('K') + live-data contract the tuner app needs, aligned with upstream LOG_ENTRY_SIZE changes
+2. AirBear link: NO firmware change needed. Stock already runs the TunerStudio protocol on Serial2 (Teensy 4.1,
+   115200) when "Enable secondary serial" = On and "Second Serial protocol" = Tuner Studio. Note: once a tuner
+   connects over USB ('S' command), TS on the secondary port is blocked until the next power cycle.
+   -> put both settings in the base tune.
+3. Tuner contract: NO firmware change needed. Bearly Running (D:\Code\SpeedyTuner) reads page sizes and
+   ochBlockSize from the firmware's own INI. The 148-byte / 'K' capability contract belonged to the older
+   Python tuner and is not ported. Keep reference/speeduino.ini in step with any firmware change.
 4. Ford 300 base tune for the HX40G single turbo (old TwinGT28 tune is obsolete)
 5. Software knock detection on the DropBear (windowed ADC + band-pass, rusEFI-style)
 6. Electronic throttle: PARKED (user 12-11): cable throttle until a donor-truck pedal + TAC are in hand.

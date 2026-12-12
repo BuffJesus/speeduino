@@ -9,15 +9,21 @@ Rules: one feature per commit, each with tests; `pio run -e teensy41` builds and
 ## Done
 - VSS: atomic snapshot, divide-by-zero guard, 500 us noise filter (+10 tests)
 - CAN broadcast skipped when internal CAN is disabled
+- DropBear V2 knock input: 34/35/A16 selectable, checked analog translation (+5 tests)
+- Flat shift status bit reported (+6 launch/flat shift tests)
+- Oil pressure protection timer roll-over fix (+6 tests)
 
 ## Next (in order)
-(done) DropBear knock input: 34/35/A16 selectable, checked analog translation
-2. Test-only suites from AIEdition: engine protection, launch/flat shift, idle open-loop
-3. AirBear Serial2 transport (Teensy 4.1)
-4. Capability query ('K') + live-data contract the tuner app needs, aligned with upstream LOG_ENTRY_SIZE changes
-5. Ford 300 base tune for the HX40G single turbo (old TwinGT28 tune is obsolete)
-6. Software knock detection on the DropBear (windowed ADC + band-pass, rusEFI-style)
-7. GM TAC module (2003-05 truck) electronic throttle link: capture real PCM<->TAC traffic first
+1. Remaining AIEdition test suites: idle open-loop, rest of engine protection (rev/boost/coolant limits)
+2. AirBear Serial2 transport (Teensy 4.1)
+3. Capability query ('K') + live-data contract the tuner app needs, aligned with upstream LOG_ENTRY_SIZE changes
+4. Ford 300 base tune for the HX40G single turbo (old TwinGT28 tune is obsolete)
+5. Software knock detection on the DropBear (windowed ADC + band-pass, rusEFI-style)
+6. Electronic throttle (research 12-11): the PCM<->TAC UART link has NO public decode (baud/framing/messages unknown;
+   truck PCM C1 pins 14/15, circuits 1061/774) -> emulating the PCM needs a logic-analyser capture from a running truck.
+   Alternative that needs no decode: drive the 2003-07 8-pin throttle body directly (H-bridge + TP1/TP2, pedal sensors),
+   i.e. ETB control inside the firmware. Can be written and simulator-tested now: PID position loop, pedal/TP
+   plausibility, failsafe (spring return to rest), all behind a build flag. Needs an external H-bridge on the DropBear.
 
 ## Not planned unless needed
 16-bit tables, SPI-flash tune storage, Ethernet, DMA, PSRAM logging.

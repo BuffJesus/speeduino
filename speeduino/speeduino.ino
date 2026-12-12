@@ -1701,6 +1701,7 @@ void checkLaunchAndFlatShift()
   currentStatus.launchingHard = false; 
   BIT_CLEAR(currentStatus.status2, BIT_STATUS2_HLAUNCH); 
   currentStatus.flatShiftingHard = false;
+  BIT_CLEAR(currentStatus.status5, BIT_STATUS5_FLATSH);
 
   if (configPage6.launchEnabled && currentStatus.clutchTrigger && (currentStatus.clutchEngagedRPM < ((unsigned int)(configPage6.flatSArm) * 100)) && (currentStatus.TPS >= configPage10.lnchCtrlTPS) ) 
   { 
@@ -1731,6 +1732,7 @@ void checkLaunchAndFlatShift()
       {
         //Flat shift rev limit
         currentStatus.flatShiftingHard = true;
+        BIT_SET(currentStatus.status5, BIT_STATUS5_FLATSH);
       }
     }
   }

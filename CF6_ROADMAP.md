@@ -12,7 +12,7 @@ Rules: one feature per commit, each with tests; `pio run -e teensy41` builds and
 - DropBear V2 knock input: 34/35/A16 selectable, checked analog translation (+5 tests)
 - Flat shift status bit reported (+6 launch/flat shift tests)
 - Oil pressure protection timer roll-over fix (+6 tests)
-- Boost cut indicator bits restored; engine protection (+15) and idle open-loop (+10) tests. Sim suite: 480
+- Boost cut indicator bits restored; engine protection (+15) and idle open-loop (+10) tests. Sim suite: 491
 
 ## Next (in order)
 2. AirBear link: NO firmware change needed. Stock already runs the TunerStudio protocol on Serial2 (Teensy 4.1,
@@ -23,7 +23,16 @@ Rules: one feature per commit, each with tests; `pio run -e teensy41` builds and
    ochBlockSize from the firmware's own INI. The 148-byte / 'K' capability contract belonged to the older
    Python tuner and is not ported. Keep reference/speeduino.ini in step with any firmware change.
 4. Ford 300 base tune for the HX40G single turbo (old TwinGT28 tune is obsolete)
-5. Software knock detection on the DropBear (windowed ADC + band-pass, rusEFI-style)
+5. Software knock detection on the DropBear.
+   DONE: DSP core (speeduino/knock_dsp.*, +11 tests), not wired in.
+   Board facts (DropBear V2 kicad_pcb): Spare Analog 1/2 (connector C2/C3 -> A16/A17) = 180k/348k divider ->
+   LMV324 unity buffer -> SP720 clamp -> ADC, NO filter capacitor, so a 5-6 kHz knock signal gets through.
+   Input is 0-5 V only: the sensor needs AC coupling + mid-rail bias outside the ECU (about 100 nF in series,
+   2 x 47k to 5 V ref and sensor ground), values to be confirmed on the bench.
+   Knock frequency for the 4.060 in bore: ~5.6 kHz.
+   TODO (needs the board on the bench): timer-driven ADC sampling of A16 during the knock window (>= 30 kHz),
+   new knock mode that raises the same knock event as the digital-pulse mode, INI fields (frequency, ratio,
+   minimum level), log channel for the per-cylinder level.
 6. Electronic throttle: PARKED (user 12-11): cable throttle until a donor-truck pedal + TAC are in hand.
    Research 12-11: the PCM<->TAC UART link has NO public decode (baud/framing/messages unknown;
    truck PCM C1 pins 14/15, circuits 1061/774) -> emulating the PCM needs a logic-analyser capture from a running truck.

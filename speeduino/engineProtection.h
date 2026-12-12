@@ -7,3 +7,4 @@ byte checkRevLimit(void);
 byte checkBoostLimit(void);
 byte checkOilPressureLimit(void);
 byte checkAFRLimit(void);
+bool protectionTimerElapsed(uint8_t currentTime, uint8_t startTime, uint8_t delayTime);

@@ -4,6 +4,16 @@
 #include "maths.h"
 
 byte oilProtStartTime = 0;
+static bool oilProtTimerStarted = false;
+
+/**
+ * @brief Wrap-safe "has delayTime elapsed since startTime" for the 8-bit 100 ms protection counters.
+ * Valid for delays up to 255 units (25.5 s); the subtraction is modulo 256 so counter roll-over is harmless.
+ */
+bool protectionTimerElapsed(uint8_t currentTime, uint8_t startTime, uint8_t delayTime)
+{
+  return (uint8_t)(currentTime - startTime) >= delayTime;
+}
 
 byte checkEngineProtect(void)
 {
@@ -106,17 +116,18 @@ byte checkOilPressureLimit(void)
       if(currentStatus.oilPressure < oilLimit)
       {
         //Check if this is the first time we've been below the limit
-        if(oilProtStartTime == 0) { oilProtStartTime = div100(millis()); }
+        uint8_t currentTime = (uint8_t)div100(millis());
+        if(!oilProtTimerStarted) { oilProtStartTime = currentTime; oilProtTimerStarted = true; }
 
         /* Check if countdown has reached its target, if so then instruct to cut */
-        if( (uint8_t(div100(millis())) >= (uint16_t((uint16_t)oilProtStartTime + configPage10.oilPressureProtTime)) ) || (alreadyActive > 0) )
+        if( protectionTimerElapsed(currentTime, oilProtStartTime, configPage10.oilPressureProtTime) || (alreadyActive > 0) )
         {
           BIT_SET(currentStatus.engineProtectStatus, ENGINE_PROTECT_BIT_OIL);
           oilProtectActive = 1;
         }
         
       }
-      else { oilProtStartTime = 0; } //Reset the timer
+      else { oilProtStartTime = 0; oilProtTimerStarted = false; } //Reset the timer
     }
   }
 
